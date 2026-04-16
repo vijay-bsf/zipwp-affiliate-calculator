@@ -1,0 +1,1422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ZipWP Affiliate Earnings Calculator</title>
+  <!--
+    ╔══════════════════════════════════════════════════════╗
+    ║   ZipWP Affiliate Earnings Calculator                ║
+    ║                                                      ║
+    ║   HOW TO EMBED ON A LANDING PAGE:                    ║
+    ║   Copy this entire file and drop it into your page,  ║
+    ║   or use an <iframe> pointing to this file.          ║
+    ║                                                      ║
+    ║   HOW TO UPDATE PRICING:                             ║
+    ║   Find the `PLANS` constant in the <script> block    ║
+    ║   and update the `price` values. All calculations    ║
+    ║   update automatically.                              ║
+    ║                                                      ║
+    ║   HOW TO CHANGE COMMISSION RATE:                     ║
+    ║   Update `COMMISSION_RATE` (0.25 = 25%)              ║
+    ║                                                      ║
+    ║   HOW TO CHANGE COMMISSION WINDOW:                   ║
+    ║   Update `MAX_COMMISSION_MONTHS` (default 36)        ║
+    ╚══════════════════════════════════════════════════════╝
+  -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+    /* ── Design Tokens ──────────────────────────────────── */
+    :root {
+      --primary:        #7c3aed;
+      --primary-light:  #a78bfa;
+      --primary-dark:   #5b21b6;
+      --primary-50:     #f5f3ff;
+      --primary-100:    #ede9fe;
+      --primary-200:    #ddd6fe;
+      --green:          #059669;
+      --green-light:    #d1fae5;
+      --bg:             #f8f7ff;
+      --surface:        #ffffff;
+      --border:         #e5e7eb;
+      --text:           #111827;
+      --text-secondary: #4b5563;
+      --text-muted:     #9ca3af;
+      --radius:         16px;
+      --radius-sm:      10px;
+      --radius-xs:      8px;
+      --shadow-sm:      0 1px 2px rgba(0,0,0,0.05);
+      --shadow:         0 4px 6px -1px rgba(0,0,0,0.07), 0 2px 4px -1px rgba(0,0,0,0.04);
+      --shadow-md:      0 10px 15px -3px rgba(0,0,0,0.08);
+      --transition:     0.2s ease;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── Wrapper ──────────────────────────────────────── */
+    .calc-wrapper {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 40px 20px 80px;
+    }
+
+    /* ── Header ───────────────────────────────────────── */
+    .calc-header {
+      text-align: center;
+      margin-bottom: 36px;
+    }
+
+    .calc-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: var(--primary-100);
+      color: var(--primary-dark);
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      padding: 6px 14px;
+      border-radius: 100px;
+      margin-bottom: 18px;
+    }
+
+    .calc-header h1 {
+      font-size: clamp(28px, 4.5vw, 46px);
+      font-weight: 800;
+      line-height: 1.15;
+      margin-bottom: 14px;
+      letter-spacing: -0.02em;
+    }
+
+    .calc-header h1 .gradient-text {
+      background: linear-gradient(135deg, var(--primary) 0%, #9333ea 60%, var(--primary-light) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .calc-header p {
+      font-size: 17px;
+      color: var(--text-secondary);
+      max-width: 560px;
+      margin: 0 auto 24px;
+      line-height: 1.65;
+    }
+
+    /* Proof strip */
+    .proof-strip {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 24px;
+      flex-wrap: wrap;
+      margin-bottom: 4px;
+    }
+
+    .proof-item {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .proof-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--green);
+    }
+
+    /* ── Mode Toggle ──────────────────────────────────── */
+    .mode-toggle {
+      display: flex;
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 100px;
+      padding: 4px;
+      width: fit-content;
+      margin: 0 auto 32px;
+      gap: 4px;
+    }
+
+    .mode-btn {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 9px 22px;
+      border-radius: 100px;
+      border: none;
+      background: transparent;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all var(--transition);
+      font-family: inherit;
+    }
+
+    .mode-btn.active {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: 0 2px 10px rgba(124,58,237,0.35);
+    }
+
+    /* ── Grid ─────────────────────────────────────────── */
+    .calc-grid {
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 920px) {
+      .calc-grid { grid-template-columns: 1fr; }
+    }
+
+    /* ── Card ─────────────────────────────────────────── */
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+    }
+
+    .card-body { padding: 22px 24px; }
+
+    .section-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+    }
+
+    /* ── Scenario Buttons ─────────────────────────────── */
+    .scenarios {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 24px;
+    }
+
+    .scenario-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      padding: 12px 6px;
+      border: 2px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: transparent;
+      cursor: pointer;
+      transition: all var(--transition);
+      font-family: inherit;
+      text-align: center;
+    }
+
+    .scenario-btn:hover {
+      border-color: var(--primary-light);
+      background: var(--primary-50);
+    }
+
+    .scenario-btn.active {
+      border-color: var(--primary);
+      background: var(--primary-50);
+    }
+
+    .s-icon { font-size: 18px; }
+    .s-name { font-size: 12px; font-weight: 700; color: var(--text); }
+    .s-sub  { font-size: 10.5px; color: var(--text-muted); }
+
+    /* ── Divider ──────────────────────────────────────── */
+    .hr { height: 1px; background: var(--border); margin: 20px 0; }
+
+    /* ── Form ─────────────────────────────────────────── */
+    .form-group { margin-bottom: 22px; }
+    .form-group:last-child { margin-bottom: 0; }
+
+    .form-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 10px;
+    }
+
+    .form-chip {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--primary-dark);
+      background: var(--primary-100);
+      padding: 3px 10px;
+      border-radius: 100px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .helper {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-top: 7px;
+      line-height: 1.5;
+    }
+
+    /* ── Range Slider ─────────────────────────────────── */
+    input[type="range"] {
+      -webkit-appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 100px;
+      outline: none;
+      cursor: pointer;
+      background: linear-gradient(to right, var(--primary) 5%, var(--border) 5%);
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--primary);
+      cursor: pointer;
+      box-shadow: 0 0 0 3px rgba(124,58,237,0.15), 0 2px 6px rgba(124,58,237,0.3);
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+      box-shadow: 0 0 0 5px rgba(124,58,237,0.18), 0 2px 8px rgba(124,58,237,0.35);
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--primary);
+      border: none;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(124,58,237,0.3);
+    }
+
+    /* ── Select ───────────────────────────────────────── */
+    select {
+      width: 100%;
+      padding: 10px 36px 10px 13px;
+      font-size: 13.5px;
+      font-weight: 500;
+      font-family: inherit;
+      color: var(--text);
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: var(--radius-xs);
+      outline: none;
+      cursor: pointer;
+      transition: border-color var(--transition);
+      -webkit-appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%239ca3af' stroke-width='1.8' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 13px center;
+    }
+
+    select:focus { border-color: var(--primary); }
+
+    /* ── Duration Tabs ────────────────────────────────── */
+    .tab-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .tab-btn {
+      flex: 1;
+      padding: 9px 4px;
+      border: 2px solid var(--border);
+      border-radius: var(--radius-xs);
+      background: transparent;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all var(--transition);
+      font-family: inherit;
+      text-align: center;
+    }
+
+    .tab-btn.active {
+      border-color: var(--primary);
+      background: var(--primary-50);
+      color: var(--primary-dark);
+    }
+
+    /* ── Toggle Switch ────────────────────────────────── */
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .toggle-name {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .switch {
+      position: relative;
+      width: 44px;
+      height: 24px;
+      flex-shrink: 0;
+    }
+
+    .switch input { opacity: 0; width: 0; height: 0; }
+
+    .switch-track {
+      position: absolute;
+      inset: 0;
+      background: var(--border);
+      border-radius: 100px;
+      cursor: pointer;
+      transition: background var(--transition);
+    }
+
+    .switch-track::before {
+      content: '';
+      position: absolute;
+      height: 18px;
+      width: 18px;
+      left: 3px;
+      bottom: 3px;
+      background: white;
+      border-radius: 50%;
+      transition: transform var(--transition);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .switch input:checked + .switch-track { background: var(--primary); }
+    .switch input:checked + .switch-track::before { transform: translateX(20px); }
+
+    .growth-wrap { display: none; }
+    .growth-wrap.show { display: block; }
+
+    /* ── Output Panel ─────────────────────────────────── */
+    .output-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* ── Stats Grid ───────────────────────────────────── */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-sm);
+      transition: transform var(--transition), box-shadow var(--transition);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .stat-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 3px;
+      background: var(--border);
+      transition: background var(--transition);
+    }
+
+    .stat-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow);
+    }
+
+    .stat-card.hero {
+      background: linear-gradient(135deg, var(--primary) 0%, #9333ea 100%);
+      border-color: transparent;
+    }
+
+    .stat-card.hero::before { background: rgba(255,255,255,0.25); }
+
+    .stat-card.accent::before { background: var(--green); }
+
+    .stat-lbl {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .stat-card.hero .stat-lbl { color: rgba(255,255,255,0.75); }
+
+    .stat-val {
+      font-size: clamp(22px, 2.5vw, 28px);
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.1;
+      margin-bottom: 4px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stat-card.hero .stat-val { color: #fff; }
+
+    .stat-note {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .stat-card.hero .stat-note { color: rgba(255,255,255,0.7); }
+
+    /* ── Chart ────────────────────────────────────────── */
+    .chart-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px 24px;
+      box-shadow: var(--shadow);
+    }
+
+    .chart-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 18px;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .chart-ttl  { font-size: 14px; font-weight: 700; }
+    .chart-sub  { font-size: 11.5px; color: var(--text-muted); margin-top: 2px; }
+
+    .chart-legend {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .leg-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    .leg-dot {
+      width: 9px; height: 9px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .chart-box { position: relative; height: 195px; }
+
+    /* ── Insight Box ──────────────────────────────────── */
+    .insight-box {
+      background: linear-gradient(135deg, var(--primary-50) 0%, #faf5ff 100%);
+      border: 1px solid var(--primary-200);
+      border-radius: var(--radius-sm);
+      padding: 17px 20px 17px 24px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .insight-box::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0;
+      width: 4px; height: 100%;
+      background: linear-gradient(180deg, var(--primary), var(--primary-light));
+      border-radius: 4px 0 0 4px;
+    }
+
+    .insight-ico  { font-size: 17px; margin-bottom: 7px; }
+    .insight-text {
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--text);
+      line-height: 1.65;
+    }
+
+    .insight-text strong { color: var(--primary-dark); }
+
+    /* ── CTA ──────────────────────────────────────────── */
+    .cta-block {
+      text-align: center;
+      background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 100%);
+      border-radius: var(--radius);
+      padding: 30px 24px;
+      color: #fff;
+    }
+
+    .cta-ttl { font-size: 19px; font-weight: 800; margin-bottom: 7px; }
+    .cta-sub  { font-size: 13.5px; opacity: 0.82; margin-bottom: 20px; line-height: 1.5; }
+
+    .cta-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #fff;
+      color: var(--primary-dark);
+      font-size: 14.5px;
+      font-weight: 700;
+      padding: 13px 30px;
+      border-radius: 100px;
+      border: none;
+      cursor: pointer;
+      transition: all var(--transition);
+      box-shadow: 0 4px 20px rgba(0,0,0,0.18);
+      font-family: inherit;
+      text-decoration: none;
+    }
+
+    .cta-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 30px rgba(0,0,0,0.22);
+    }
+
+    /* ── Reverse / Goal Calculator ────────────────────── */
+    .goal-wrap { display: none; }
+    .goal-wrap.show { display: block; }
+
+    .goal-input-wrap { position: relative; }
+
+    .goal-prefix {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--text-secondary);
+      pointer-events: none;
+      line-height: 1;
+    }
+
+    .goal-input {
+      width: 100%;
+      padding: 14px 14px 14px 32px;
+      font-size: 26px;
+      font-weight: 800;
+      font-family: inherit;
+      color: var(--text);
+      border: 2px solid var(--border);
+      border-radius: var(--radius-xs);
+      outline: none;
+      transition: border-color var(--transition);
+      -moz-appearance: textfield;
+    }
+
+    .goal-input:focus { border-color: var(--primary); }
+    .goal-input::-webkit-inner-spin-button,
+    .goal-input::-webkit-outer-spin-button { -webkit-appearance: none; }
+
+    .plan-rows { display: flex; flex-direction: column; gap: 10px; margin-top: 14px; }
+
+    .plan-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 16px;
+      border: 2px solid var(--border);
+      border-radius: var(--radius-sm);
+      transition: all var(--transition);
+      gap: 12px;
+    }
+
+    .plan-row.best {
+      border-color: var(--primary);
+      background: var(--primary-50);
+    }
+
+    .plan-row-info { display: flex; flex-direction: column; gap: 2px; }
+
+    .plan-row-name {
+      font-size: 14px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .best-badge {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 2px 8px;
+      border-radius: 100px;
+      background: var(--primary);
+      color: #fff;
+      letter-spacing: 0.04em;
+    }
+
+    .plan-row-commission { font-size: 11.5px; color: var(--text-muted); }
+
+    .plan-row-refs { text-align: right; flex-shrink: 0; }
+
+    .refs-num {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--primary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .refs-lbl { font-size: 11px; color: var(--text-muted); }
+
+    .goal-reco {
+      margin-top: 18px;
+      padding: 16px;
+      background: var(--primary-50);
+      border: 1px solid var(--primary-200);
+      border-radius: var(--radius-sm);
+      font-size: 13.5px;
+      color: var(--text);
+      line-height: 1.65;
+    }
+
+    .goal-reco .label {
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .goal-reco strong { color: var(--primary-dark); }
+
+    /* ── Responsive ───────────────────────────────────── */
+    @media (max-width: 640px) {
+      .calc-wrapper { padding: 24px 14px 60px; }
+      .calc-header h1 { font-size: 26px; }
+      .proof-strip { gap: 14px; }
+      .stat-val { font-size: 20px; }
+      .mode-btn { padding: 9px 14px; font-size: 13px; }
+    }
+  </style>
+</head>
+<body>
+<div class="calc-wrapper">
+
+  <!-- ── Header ─────────────────────────────────────── -->
+  <div class="calc-header">
+    <div class="calc-badge">
+      ✦ ZipWP Affiliate Program
+    </div>
+    <h1>Calculate Your <span class="gradient-text">Passive Income</span></h1>
+    <p>Every referral earns you a 25% recurring commission for up to 3 years. See exactly how your income compounds over time.</p>
+    <div class="proof-strip">
+      <div class="proof-item"><span class="proof-dot"></span> 25% Recurring Commission</div>
+      <div class="proof-item"><span class="proof-dot"></span> Earns for 36 Months</div>
+      <div class="proof-item"><span class="proof-dot"></span> Monthly Payouts</div>
+    </div>
+  </div>
+
+  <!-- ── Mode Toggle ────────────────────────────────── -->
+  <div class="mode-toggle">
+    <button class="mode-btn active" id="btnCalc" onclick="setMode('calc')">
+      📊 Earnings Calculator
+    </button>
+    <button class="mode-btn" id="btnGoal" onclick="setMode('goal')">
+      🎯 Goal Calculator
+    </button>
+  </div>
+
+  <!-- ════════════════════════════════════════════════ -->
+  <!--  EARNINGS CALCULATOR MODE                        -->
+  <!-- ════════════════════════════════════════════════ -->
+  <div id="calcMode" class="calc-grid">
+
+    <!-- Left: Inputs -->
+    <div class="card">
+      <div class="card-body">
+
+        <!-- Quick Scenarios -->
+        <div class="section-label">Quick Scenarios</div>
+        <div class="scenarios">
+          <button class="scenario-btn" id="sc-beginner" onclick="loadScenario('beginner')">
+            <span class="s-icon">🌱</span>
+            <span class="s-name">Beginner</span>
+            <span class="s-sub">5 refs/mo</span>
+          </button>
+          <button class="scenario-btn" id="sc-creator" onclick="loadScenario('creator')">
+            <span class="s-icon">🎯</span>
+            <span class="s-name">Creator</span>
+            <span class="s-sub">15 refs/mo</span>
+          </button>
+          <button class="scenario-btn" id="sc-agency" onclick="loadScenario('agency')">
+            <span class="s-icon">🚀</span>
+            <span class="s-name">Agency</span>
+            <span class="s-sub">30 refs/mo</span>
+          </button>
+        </div>
+
+        <div class="hr"></div>
+
+        <!-- Referrals Slider -->
+        <div class="form-group">
+          <div class="form-label">
+            Referrals per month
+            <span class="form-chip" id="refDisplay">10</span>
+          </div>
+          <input type="range" id="refSlider" min="1" max="200" value="10" oninput="onRefSlider()" />
+          <p class="helper">Each referral earns commission for up to 3 years</p>
+        </div>
+
+        <!-- Plan Select -->
+        <!-- TO UPDATE PRICING: change the PLANS object in the JS below -->
+        <div class="form-group">
+          <div class="form-label">Plan selection</div>
+          <select id="planSelect" onchange="calculate()">
+            <option value="starter">Starter — $8.99/mo · You earn $2.25/ref/mo</option>
+            <option value="pro" selected>Pro — $19.99/mo · You earn $5.00/ref/mo</option>
+            <option value="business">Business — $29.99/mo · You earn $7.50/ref/mo</option>
+          </select>
+          <p class="helper">25% recurring on every monthly payment</p>
+        </div>
+
+        <!-- Duration -->
+        <div class="form-group">
+          <div class="form-label">Duration</div>
+          <div class="tab-row">
+            <button class="tab-btn" id="d1"  onclick="setDuration(1)">1 Month</button>
+            <button class="tab-btn active" id="d12" onclick="setDuration(12)">12 Months</button>
+            <button class="tab-btn" id="d36" onclick="setDuration(36)">36 Months</button>
+          </div>
+        </div>
+
+        <!-- Growth Rate Toggle -->
+        <div class="form-group">
+          <div class="toggle-row">
+            <span class="toggle-name">Monthly growth rate</span>
+            <label class="switch">
+              <input type="checkbox" id="growthToggle" onchange="onGrowthToggle()" />
+              <span class="switch-track"></span>
+            </label>
+          </div>
+          <div class="growth-wrap" id="growthWrap">
+            <div class="form-label">
+              Growth rate
+              <span class="form-chip" id="growthDisplay">5%</span>
+            </div>
+            <input type="range" id="growthSlider" min="1" max="50" value="5" oninput="onGrowthSlider()" />
+            <p class="helper">Referrals grow by this % each month — reflects an expanding audience</p>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Right: Outputs -->
+    <div class="output-panel">
+
+      <!-- Stats -->
+      <div class="stats-grid">
+        <div class="stat-card hero">
+          <div class="stat-lbl">Monthly Commission (MRR)</div>
+          <div class="stat-val" id="statMRR">$0</div>
+          <div class="stat-note">at end of period</div>
+        </div>
+        <div class="stat-card accent">
+          <div class="stat-lbl">Total Commission Earned</div>
+          <div class="stat-val" id="statTotal">$0</div>
+          <div class="stat-note">over selected duration</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-lbl">Total Referrals</div>
+          <div class="stat-val" id="statRefs">0</div>
+          <div class="stat-note">active customers</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-lbl">Revenue You Drive</div>
+          <div class="stat-val" id="statRevenue">$0</div>
+          <div class="stat-note">for ZipWP (your impact)</div>
+        </div>
+      </div>
+
+      <!-- Chart -->
+      <div class="chart-card">
+        <div class="chart-top">
+          <div>
+            <div class="chart-ttl">Earnings Growth Over Time</div>
+            <div class="chart-sub">Commissions stack as each month's referrals add to your portfolio</div>
+          </div>
+          <div class="chart-legend">
+            <div class="leg-item">
+              <div class="leg-dot" style="background:#7c3aed;"></div>
+              Monthly MRR
+            </div>
+            <div class="leg-item">
+              <div class="leg-dot" style="background:#10b981;"></div>
+              Cumulative
+            </div>
+          </div>
+        </div>
+        <div class="chart-box">
+          <canvas id="earningsChart"></canvas>
+        </div>
+      </div>
+
+      <!-- Insight -->
+      <div class="insight-box">
+        <div class="insight-ico">💡</div>
+        <div class="insight-text" id="insightText">
+          Adjust the inputs to see your personalized earnings projection.
+        </div>
+      </div>
+
+      <!-- CTA -->
+      <div class="cta-block">
+        <div class="cta-ttl">Ready to Start Earning?</div>
+        <div class="cta-sub">Join the ZipWP Affiliate Program — free to join, no cap on earnings.</div>
+        <a href="#" class="cta-btn">Join the Affiliate Program →</a>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════════════════ -->
+  <!--  GOAL CALCULATOR MODE                            -->
+  <!-- ════════════════════════════════════════════════ -->
+  <div id="goalMode" class="goal-wrap">
+    <div class="calc-grid">
+
+      <!-- Left: Goal Input -->
+      <div class="card">
+        <div class="card-body">
+
+          <div class="section-label">Your Income Goal</div>
+
+          <div class="form-group">
+            <div class="form-label">Target monthly income</div>
+            <div class="goal-input-wrap">
+              <span class="goal-prefix">$</span>
+              <input type="number" class="goal-input" id="goalInput" value="1000" min="1" oninput="calculateGoal()" />
+            </div>
+            <p class="helper">How much would you like to earn per month from ZipWP referrals?</p>
+          </div>
+
+          <div class="form-group">
+            <div class="form-label">
+              Time to reach goal
+              <span class="form-chip" id="goalTimeChip">12 months</span>
+            </div>
+            <div class="tab-row">
+              <button class="tab-btn" id="gt6"  onclick="setGoalTime(6)">6 Months</button>
+              <button class="tab-btn active" id="gt12" onclick="setGoalTime(12)">12 Months</button>
+              <button class="tab-btn" id="gt24" onclick="setGoalTime(24)">24 Months</button>
+            </div>
+            <p class="helper">A longer timeline means fewer referrals needed each month</p>
+          </div>
+
+          <div class="insight-box">
+            <div class="insight-ico">🎯</div>
+            <div class="insight-text" id="goalInsightText">
+              Enter your target income above to see exactly how many referrals you need.
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Right: Goal Results -->
+      <div class="output-panel">
+
+        <div class="card">
+          <div class="card-body">
+            <div class="section-label">Referrals Required by Plan</div>
+            <p style="font-size:13px;color:var(--text-muted);line-height:1.55;margin-bottom:4px;">
+              To earn your target MRR after <strong id="goalTimeTxt">12 months</strong> of consistent referrals:
+            </p>
+            <div class="plan-rows" id="planRows"></div>
+            <div class="goal-reco">
+              <div class="label">Best recommendation</div>
+              <div id="goalReco"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="cta-block">
+          <div class="cta-ttl">Your goal is achievable!</div>
+          <div class="cta-sub">Start today — every referral you make immediately begins earning.</div>
+          <a href="#" class="cta-btn">Get Your Affiliate Link →</a>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+</div><!-- end .calc-wrapper -->
+
+<script>
+/* ============================================================
+   ZipWP Affiliate Earnings Calculator — Core Logic
+   ============================================================
+
+   CONFIGURATION
+   ─────────────
+   Update PLANS.*.price when ZipWP changes pricing.
+   Update COMMISSION_RATE if the commission % changes.
+   Update MAX_COMMISSION_MONTHS if the window changes.
+
+   COMMISSION CALCULATION
+   ──────────────────────
+   commission_per_ref_per_month = plan.price × COMMISSION_RATE
+
+   If you refer R people in month M, those R people each pay
+   the plan price every month. You earn 25% of each payment
+   for up to MAX_COMMISSION_MONTHS (36) months per referral.
+
+   Monthly MRR in month N = Σ(active_referrals) × commission_per_ref
+   where active_referrals = all referrals made in months
+   [max(1, N-35) … N] that are still within their 36-month window.
+
+   This creates genuine compounding: each month's referrals
+   stack on top of all previous months' active referrals.
+   ============================================================ */
+
+// ── CONFIG ────────────────────────────────────────────────────
+// Update these values when pricing or commission model changes.
+
+const PLANS = {
+  starter:  { name: 'Starter',  price: 8.99  },
+  pro:      { name: 'Pro',      price: 19.99 },
+  business: { name: 'Business', price: 29.99 },
+};
+
+const COMMISSION_RATE       = 0.25; // 25%
+const MAX_COMMISSION_MONTHS = 36;   // Each referral earns for up to 36 months
+
+// ── STATE ─────────────────────────────────────────────────────
+let duration    = 12;
+let goalTime    = 12;
+let chart       = null;
+let prevMRR     = 0;
+let prevTotal   = 0;
+
+// ── SCENARIOS ─────────────────────────────────────────────────
+const SCENARIOS = {
+  beginner: { refs: 5,  plan: 'starter',  duration: 12, growth: 0 },
+  creator:  { refs: 15, plan: 'pro',      duration: 12, growth: 0 },
+  agency:   { refs: 30, plan: 'business', duration: 12, growth: 5 },
+};
+
+function loadScenario(name) {
+  const s = SCENARIOS[name];
+
+  document.getElementById('refSlider').value = s.refs;
+  document.getElementById('refDisplay').textContent = s.refs;
+  updateSliderTrack('refSlider', 1, 200);
+
+  document.getElementById('planSelect').value = s.plan;
+
+  setDuration(s.duration);
+
+  const toggle = document.getElementById('growthToggle');
+  toggle.checked = s.growth > 0;
+  document.getElementById('growthWrap').classList.toggle('show', s.growth > 0);
+  if (s.growth > 0) {
+    document.getElementById('growthSlider').value = s.growth;
+    document.getElementById('growthDisplay').textContent = s.growth + '%';
+    updateSliderTrack('growthSlider', 1, 50);
+  }
+
+  // Highlight active scenario
+  ['beginner', 'creator', 'agency'].forEach(k =>
+    document.getElementById(`sc-${k}`).classList.toggle('active', k === name)
+  );
+
+  calculate();
+}
+
+// ── CORE CALCULATION ──────────────────────────────────────────
+/**
+ * Builds monthly MRR and cumulative earnings arrays.
+ *
+ * @param {number} baseRefs   - Base referrals added per month
+ * @param {number} planPrice  - Selected plan price ($)
+ * @param {number} months     - How many months to project
+ * @param {number} growthPct  - Monthly referral growth rate (%)
+ * @returns {object}
+ */
+function calcEarnings(baseRefs, planPrice, months, growthPct = 0) {
+  // Commission earned per referral per month of active subscription
+  const commPerRef = planPrice * COMMISSION_RATE;
+
+  // Build array: how many NEW referrals you acquire in each month
+  const added = [];
+  for (let m = 0; m < months; m++) {
+    added.push(growthPct > 0
+      ? baseRefs * Math.pow(1 + growthPct / 100, m)
+      : baseRefs
+    );
+  }
+
+  const monthlyMRR   = [];
+  const cumulative   = [];
+  let   running      = 0;
+
+  for (let n = 0; n < months; n++) {
+    // Active referrals in month n: all cohorts still within their 36-month window
+    let active = 0;
+    const windowStart = Math.max(0, n - MAX_COMMISSION_MONTHS + 1);
+    for (let m = windowStart; m <= n; m++) {
+      active += added[m];
+    }
+
+    const earning = active * commPerRef;
+    running += earning;
+
+    monthlyMRR.push(earning);
+    cumulative.push(running);
+  }
+
+  const totalRefs    = added.reduce((a, b) => a + b, 0);
+  const totalRevenue = running / COMMISSION_RATE; // Gross subscription revenue you drive
+
+  return {
+    monthlyMRR,
+    cumulative,
+    totalEarnings: running,
+    finalMRR: monthlyMRR[monthlyMRR.length - 1] || 0,
+    totalRefs,
+    totalRevenue,
+  };
+}
+
+// ── MAIN CALCULATE ────────────────────────────────────────────
+function calculate() {
+  const refs      = parseInt(document.getElementById('refSlider').value) || 1;
+  const plan      = document.getElementById('planSelect').value;
+  const useGrowth = document.getElementById('growthToggle').checked;
+  const growth    = useGrowth ? parseInt(document.getElementById('growthSlider').value) : 0;
+  const price     = PLANS[plan].price;
+
+  const r = calcEarnings(refs, price, duration, growth);
+
+  // Animate stat cards
+  animateNum('statMRR',     prevMRR,   r.finalMRR,     fmtCurrency);
+  animateNum('statTotal',   prevTotal, r.totalEarnings, fmtCurrency);
+  animateCount('statRefs',  Math.round(r.totalRefs));
+  animateNum('statRevenue', 0,         r.totalRevenue,  fmtShort);
+
+  prevMRR   = r.finalMRR;
+  prevTotal = r.totalEarnings;
+
+  updateChart(r.monthlyMRR, r.cumulative);
+  updateInsight(refs, plan, price, r, growth);
+}
+
+// ── CHART ─────────────────────────────────────────────────────
+function updateChart(monthlyMRR, cumulative) {
+  const labels = monthlyMRR.map((_, i) => `M${i + 1}`);
+
+  if (chart) {
+    chart.data.labels = labels;
+    chart.data.datasets[0].data = monthlyMRR;
+    chart.data.datasets[1].data = cumulative;
+    // Adjust point size by duration
+    const pts = duration <= 12 ? 4 : duration <= 24 ? 2 : 1;
+    chart.data.datasets.forEach(d => { d.pointRadius = pts; });
+    chart.update('active');
+    return;
+  }
+
+  const ctx = document.getElementById('earningsChart').getContext('2d');
+
+  const grad1 = ctx.createLinearGradient(0, 0, 0, 195);
+  grad1.addColorStop(0, 'rgba(124,58,237,0.18)');
+  grad1.addColorStop(1, 'rgba(124,58,237,0)');
+
+  const grad2 = ctx.createLinearGradient(0, 0, 0, 195);
+  grad2.addColorStop(0, 'rgba(16,185,129,0.13)');
+  grad2.addColorStop(1, 'rgba(16,185,129,0)');
+
+  chart = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels,
+      datasets: [
+        {
+          label: 'Monthly MRR',
+          data: monthlyMRR,
+          borderColor: '#7c3aed',
+          backgroundColor: grad1,
+          borderWidth: 2.5,
+          fill: true,
+          tension: 0.4,
+          pointRadius: 4,
+          pointBackgroundColor: '#7c3aed',
+          pointBorderColor: '#fff',
+          pointBorderWidth: 2,
+          pointHoverRadius: 6,
+        },
+        {
+          label: 'Cumulative Earnings',
+          data: cumulative,
+          borderColor: '#10b981',
+          backgroundColor: grad2,
+          borderWidth: 2,
+          fill: true,
+          tension: 0.4,
+          pointRadius: 3,
+          pointBackgroundColor: '#10b981',
+          pointBorderColor: '#fff',
+          pointBorderWidth: 2,
+          pointHoverRadius: 5,
+          borderDash: [5, 4],
+        },
+      ],
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      interaction: { intersect: false, mode: 'index' },
+      animation: { duration: 500, easing: 'easeInOutQuart' },
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor: 'rgba(17,24,39,0.92)',
+          titleColor: 'rgba(255,255,255,0.75)',
+          bodyColor: '#fff',
+          padding: 12,
+          cornerRadius: 10,
+          callbacks: {
+            label: ctx => ` ${ctx.dataset.label}: ${fmtCurrency(ctx.parsed.y)}`,
+          },
+        },
+      },
+      scales: {
+        x: {
+          grid: { color: 'rgba(0,0,0,0.04)', drawBorder: false },
+          ticks: { color: '#9ca3af', font: { size: 10.5 }, maxTicksLimit: 13 },
+          border: { display: false },
+        },
+        y: {
+          grid: { color: 'rgba(0,0,0,0.04)', drawBorder: false },
+          ticks: { color: '#9ca3af', font: { size: 10.5 }, callback: v => fmtShort(v) },
+          border: { display: false },
+        },
+      },
+    },
+  });
+}
+
+// ── INSIGHT ENGINE ────────────────────────────────────────────
+function updateInsight(refs, plan, price, r, growth) {
+  const planName    = PLANS[plan].name;
+  const commPerRef  = price * COMMISSION_RATE;
+  const parts       = [];
+
+  parts.push(
+    `<strong>${refs}${growth > 0 ? ' starting' : ''} referral${refs !== 1 ? 's' : ''}/month</strong> on the
+    <strong>${planName} plan</strong> earns you
+    <strong>${fmtCurrency(commPerRef)}/month per referral</strong> — recurring for up to 3 years.`
+  );
+
+  if (duration === 1) {
+    parts.push(
+      `In month 1 you pocket <strong>${fmtCurrency(r.finalMRR)}</strong> — the start of a compounding income stream.`
+    );
+  } else if (duration === 12) {
+    parts.push(
+      `By month 12, your MRR grows to <strong>${fmtCurrency(r.finalMRR)}/month</strong> — totaling
+      <strong>${fmtCurrency(r.totalEarnings)}</strong> in year one.`
+    );
+    const annualRun = r.finalMRR * 12;
+    parts.push(
+      `At that pace, you'd earn <strong>${fmtCurrency(annualRun)}/year</strong> on autopilot.`
+    );
+  } else {
+    parts.push(
+      `By month 36, your peak MRR hits <strong>${fmtCurrency(r.finalMRR)}/month</strong>, generating
+      <strong>${fmtCurrency(r.totalEarnings)}</strong> over 3 years — equivalent to a
+      <strong>${fmtCurrency(r.finalMRR * 12)}/year</strong> passive income stream.`
+    );
+  }
+
+  if (growth > 0) {
+    parts.push(
+      `With <strong>${growth}% monthly growth</strong>, your referral base compounds — earnings accelerate significantly faster than a fixed rate.`
+    );
+  }
+
+  document.getElementById('insightText').innerHTML = parts.join(' ');
+}
+
+// ── GOAL CALCULATOR ───────────────────────────────────────────
+function calculateGoal() {
+  const target = parseFloat(document.getElementById('goalInput').value) || 0;
+  document.getElementById('goalTimeTxt').textContent  = goalTime + ' months';
+  document.getElementById('goalTimeChip').textContent = goalTime + ' months';
+
+  /*
+   * Logic: with R referrals/month (fixed), MRR at month N = N × R × commPerRef
+   * To hit `target` by month `goalTime`:
+   *   goalTime × R × commPerRef = target
+   *   R = ceil(target / (goalTime × commPerRef))
+   */
+  const rows = Object.entries(PLANS).map(([key, plan]) => {
+    const commPerRef  = plan.price * COMMISSION_RATE;
+    const refsNeeded  = Math.ceil(target / (goalTime * commPerRef));
+    return { key, plan, commPerRef, refsNeeded };
+  }).sort((a, b) => a.refsNeeded - b.refsNeeded); // Fewest refs first = best plan
+
+  const best = rows[0];
+
+  document.getElementById('planRows').innerHTML = rows.map((row, i) => `
+    <div class="plan-row ${i === 0 ? 'best' : ''}">
+      <div class="plan-row-info">
+        <div class="plan-row-name">
+          ${row.plan.name}
+          ${i === 0 ? '<span class="best-badge">Best</span>' : ''}
+        </div>
+        <div class="plan-row-commission">
+          $${row.plan.price.toFixed(2)}/mo · ${fmtCurrency(row.commPerRef)}/ref/mo
+        </div>
+      </div>
+      <div class="plan-row-refs">
+        <div class="refs-num">${row.refsNeeded}</div>
+        <div class="refs-lbl">refs/month</div>
+      </div>
+    </div>
+  `).join('');
+
+  const yearlyAtGoal = target * 12;
+  document.getElementById('goalReco').innerHTML =
+    `The <strong>${best.plan.name} plan</strong> pays the highest commission
+    (<strong>${fmtCurrency(best.commPerRef)}/ref/mo</strong>), so you need the fewest referrals —
+    just <strong>${best.refsNeeded}/month</strong> to earn <strong>${fmtCurrency(target)}/month</strong>
+    within ${goalTime} months. At that level, you'd collect
+    <strong>${fmtCurrency(yearlyAtGoal)}/year</strong>.`;
+
+  document.getElementById('goalInsightText').innerHTML =
+    `Earning <strong>${fmtCurrency(target)}/month</strong> in <strong>${goalTime} months</strong>
+    requires just <strong>${best.refsNeeded} referrals/month</strong> on the
+    <strong>${best.plan.name} plan</strong>. The higher the plan, the fewer referrals you need.`;
+}
+
+// ── UI HELPERS ────────────────────────────────────────────────
+function setMode(mode) {
+  document.getElementById('btnCalc').classList.toggle('active', mode === 'calc');
+  document.getElementById('btnGoal').classList.toggle('active', mode === 'goal');
+  document.getElementById('calcMode').style.display = mode === 'calc' ? 'grid' : 'none';
+  document.getElementById('goalMode').classList.toggle('show', mode === 'goal');
+  if (mode === 'goal') calculateGoal();
+}
+
+function setDuration(m) {
+  duration = m;
+  [1, 12, 36].forEach(v =>
+    document.getElementById(`d${v}`).classList.toggle('active', v === m)
+  );
+  calculate();
+}
+
+function setGoalTime(m) {
+  goalTime = m;
+  [6, 12, 24].forEach(v =>
+    document.getElementById(`gt${v}`).classList.toggle('active', v === m)
+  );
+  calculateGoal();
+}
+
+function onRefSlider() {
+  const v = document.getElementById('refSlider').value;
+  document.getElementById('refDisplay').textContent = v;
+  updateSliderTrack('refSlider', 1, 200);
+  // Clear active scenario highlight when manually dragging
+  ['beginner','creator','agency'].forEach(k =>
+    document.getElementById(`sc-${k}`).classList.remove('active')
+  );
+  calculate();
+}
+
+function onGrowthSlider() {
+  const v = document.getElementById('growthSlider').value;
+  document.getElementById('growthDisplay').textContent = v + '%';
+  updateSliderTrack('growthSlider', 1, 50);
+  calculate();
+}
+
+function onGrowthToggle() {
+  const on = document.getElementById('growthToggle').checked;
+  document.getElementById('growthWrap').classList.toggle('show', on);
+  calculate();
+}
+
+/** Fills the track left of the thumb with the primary color */
+function updateSliderTrack(id, min, max) {
+  const el  = document.getElementById(id);
+  const pct = ((el.value - min) / (max - min)) * 100;
+  el.style.background =
+    `linear-gradient(to right, var(--primary) ${pct}%, var(--border) ${pct}%)`;
+}
+
+// ── NUMBER FORMAT ─────────────────────────────────────────────
+function fmtCurrency(v) {
+  return '$' + Math.max(0, Math.round(v)).toLocaleString('en-US');
+}
+
+function fmtShort(v) {
+  if (v >= 1_000_000) return '$' + (v / 1_000_000).toFixed(1) + 'M';
+  if (v >= 1_000)     return '$' + (v / 1_000).toFixed(1)     + 'K';
+  return '$' + Math.round(Math.max(0, v));
+}
+
+// ── ANIMATED COUNTERS ─────────────────────────────────────────
+function animateNum(id, from, to, fmt, dur = 550) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  const t0 = performance.now();
+  const tick = (now) => {
+    const p = Math.min((now - t0) / dur, 1);
+    const e = 1 - Math.pow(1 - p, 3); // ease-out cubic
+    el.textContent = fmt(from + (to - from) * e);
+    if (p < 1) requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+}
+
+function animateCount(id, to, dur = 550) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  const t0 = performance.now();
+  const tick = (now) => {
+    const p = Math.min((now - t0) / dur, 1);
+    const e = 1 - Math.pow(1 - p, 3);
+    el.textContent = Math.round(to * e).toLocaleString('en-US');
+    if (p < 1) requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+}
+
+// ── INIT ──────────────────────────────────────────────────────
+// Initialise slider tracks and run first calculation
+updateSliderTrack('refSlider', 1, 200);
+updateSliderTrack('growthSlider', 1, 50);
+calculate();
+</script>
+</body>
+</html>
