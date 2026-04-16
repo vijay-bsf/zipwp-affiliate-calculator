@@ -14,14 +14,11 @@
     ║                                                      ║
     ║   HOW TO UPDATE PRICING:                             ║
     ║   Find the `PLANS` constant in the <script> block    ║
-    ║   and update the `price` values. All calculations    ║
-    ║   update automatically.                              ║
+    ║   and update `first_year` and `renewal` values.      ║
+    ║   All calculations update automatically.             ║
     ║                                                      ║
     ║   HOW TO CHANGE COMMISSION RATE:                     ║
     ║   Update `COMMISSION_RATE` (0.25 = 25%)              ║
-    ║                                                      ║
-    ║   HOW TO CHANGE COMMISSION WINDOW:                   ║
-    ║   Update `MAX_COMMISSION_MONTHS` (default 36)        ║
     ╚══════════════════════════════════════════════════════╝
   -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
@@ -106,12 +103,11 @@
     .calc-header p {
       font-size: 17px;
       color: var(--text-secondary);
-      max-width: 560px;
+      max-width: 580px;
       margin: 0 auto 24px;
       line-height: 1.65;
     }
 
-    /* Proof strip */
     .proof-strip {
       display: flex;
       align-items: center;
@@ -131,8 +127,7 @@
     }
 
     .proof-dot {
-      width: 8px;
-      height: 8px;
+      width: 8px; height: 8px;
       border-radius: 50%;
       background: var(--green);
     }
@@ -333,10 +328,7 @@
     select:focus { border-color: var(--primary); }
 
     /* ── Duration Tabs ────────────────────────────────── */
-    .tab-row {
-      display: flex;
-      gap: 8px;
-    }
+    .tab-row { display: flex; gap: 8px; }
 
     .tab-btn {
       flex: 1;
@@ -367,19 +359,9 @@
       margin-bottom: 10px;
     }
 
-    .toggle-name {
-      font-size: 13.5px;
-      font-weight: 600;
-      color: var(--text);
-    }
+    .toggle-name { font-size: 13.5px; font-weight: 600; color: var(--text); }
 
-    .switch {
-      position: relative;
-      width: 44px;
-      height: 24px;
-      flex-shrink: 0;
-    }
-
+    .switch { position: relative; width: 44px; height: 24px; flex-shrink: 0; }
     .switch input { opacity: 0; width: 0; height: 0; }
 
     .switch-track {
@@ -394,10 +376,8 @@
     .switch-track::before {
       content: '';
       position: absolute;
-      height: 18px;
-      width: 18px;
-      left: 3px;
-      bottom: 3px;
+      height: 18px; width: 18px;
+      left: 3px; bottom: 3px;
       background: white;
       border-radius: 50%;
       transition: transform var(--transition);
@@ -411,11 +391,7 @@
     .growth-wrap.show { display: block; }
 
     /* ── Output Panel ─────────────────────────────────── */
-    .output-panel {
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-    }
+    .output-panel { display: flex; flex-direction: column; gap: 16px; }
 
     /* ── Stats Grid ───────────────────────────────────── */
     .stats-grid {
@@ -441,13 +417,9 @@
       top: 0; left: 0;
       width: 100%; height: 3px;
       background: var(--border);
-      transition: background var(--transition);
     }
 
-    .stat-card:hover {
-      transform: translateY(-2px);
-      box-shadow: var(--shadow);
-    }
+    .stat-card:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
 
     .stat-card.hero {
       background: linear-gradient(135deg, var(--primary) 0%, #9333ea 100%);
@@ -455,7 +427,6 @@
     }
 
     .stat-card.hero::before { background: rgba(255,255,255,0.25); }
-
     .stat-card.accent::before { background: var(--green); }
 
     .stat-lbl {
@@ -480,11 +451,7 @@
 
     .stat-card.hero .stat-val { color: #fff; }
 
-    .stat-note {
-      font-size: 11px;
-      color: var(--text-muted);
-    }
-
+    .stat-note { font-size: 11px; color: var(--text-muted); }
     .stat-card.hero .stat-note { color: rgba(255,255,255,0.7); }
 
     /* ── Chart ────────────────────────────────────────── */
@@ -505,8 +472,8 @@
       flex-wrap: wrap;
     }
 
-    .chart-ttl  { font-size: 14px; font-weight: 700; }
-    .chart-sub  { font-size: 11.5px; color: var(--text-muted); margin-top: 2px; }
+    .chart-ttl { font-size: 14px; font-weight: 700; }
+    .chart-sub { font-size: 11.5px; color: var(--text-muted); margin-top: 2px; }
 
     .chart-legend {
       display: flex;
@@ -524,13 +491,29 @@
       font-weight: 500;
     }
 
-    .leg-dot {
-      width: 9px; height: 9px;
-      border-radius: 50%;
-      flex-shrink: 0;
-    }
+    .leg-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+    .leg-line { width: 16px; height: 2.5px; border-radius: 2px; flex-shrink: 0; }
 
     .chart-box { position: relative; height: 195px; }
+
+    /* ── Year band annotations ────────────────────────── */
+    .year-bands {
+      display: flex;
+      gap: 0;
+      margin-top: 6px;
+    }
+
+    .year-band {
+      flex: 1;
+      text-align: center;
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--text-muted);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 3px 0;
+      border-top: 1px solid var(--border);
+    }
 
     /* ── Insight Box ──────────────────────────────────── */
     .insight-box {
@@ -560,6 +543,31 @@
     }
 
     .insight-text strong { color: var(--primary-dark); }
+
+    /* ── Renewal breakdown ────────────────────────────── */
+    .renewal-breakdown {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .renewal-year {
+      text-align: center;
+      padding: 10px 8px;
+      border-radius: var(--radius-xs);
+      border: 1px solid var(--primary-200);
+      background: var(--surface);
+    }
+
+    .renewal-year.active {
+      border-color: var(--primary);
+      background: var(--primary-50);
+    }
+
+    .ry-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); margin-bottom: 4px; }
+    .ry-val   { font-size: 15px; font-weight: 800; color: var(--primary-dark); font-variant-numeric: tabular-nums; }
+    .ry-sub   { font-size: 10px; color: var(--text-muted); margin-top: 2px; }
 
     /* ── CTA ──────────────────────────────────────────── */
     .cta-block {
@@ -591,12 +599,9 @@
       text-decoration: none;
     }
 
-    .cta-btn:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 8px 30px rgba(0,0,0,0.22);
-    }
+    .cta-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(0,0,0,0.22); }
 
-    /* ── Reverse / Goal Calculator ────────────────────── */
+    /* ── Goal Calculator ──────────────────────────────── */
     .goal-wrap { display: none; }
     .goal-wrap.show { display: block; }
 
@@ -645,10 +650,7 @@
       gap: 12px;
     }
 
-    .plan-row.best {
-      border-color: var(--primary);
-      background: var(--primary-50);
-    }
+    .plan-row.best { border-color: var(--primary); background: var(--primary-50); }
 
     .plan-row-info { display: flex; flex-direction: column; gap: 2px; }
 
@@ -713,6 +715,7 @@
       .proof-strip { gap: 14px; }
       .stat-val { font-size: 20px; }
       .mode-btn { padding: 9px 14px; font-size: 13px; }
+      .renewal-breakdown { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -721,26 +724,20 @@
 
   <!-- ── Header ─────────────────────────────────────── -->
   <div class="calc-header">
-    <div class="calc-badge">
-      ✦ ZipWP Affiliate Program
-    </div>
+    <div class="calc-badge">✦ ZipWP Affiliate Program</div>
     <h1>Calculate Your <span class="gradient-text">Passive Income</span></h1>
-    <p>Every referral earns you a 25% recurring commission for up to 3 years. See exactly how your income compounds over time.</p>
+    <p>Every referral earns you a 25% recurring commission — paid annually for up to 3 years. Renewals pay even more than year one.</p>
     <div class="proof-strip">
       <div class="proof-item"><span class="proof-dot"></span> 25% Recurring Commission</div>
-      <div class="proof-item"><span class="proof-dot"></span> Earns for 36 Months</div>
-      <div class="proof-item"><span class="proof-dot"></span> Monthly Payouts</div>
+      <div class="proof-item"><span class="proof-dot"></span> Annual Billing — Bigger Payouts</div>
+      <div class="proof-item"><span class="proof-dot"></span> Earns for 3 Years</div>
     </div>
   </div>
 
   <!-- ── Mode Toggle ────────────────────────────────── -->
   <div class="mode-toggle">
-    <button class="mode-btn active" id="btnCalc" onclick="setMode('calc')">
-      📊 Earnings Calculator
-    </button>
-    <button class="mode-btn" id="btnGoal" onclick="setMode('goal')">
-      🎯 Goal Calculator
-    </button>
+    <button class="mode-btn active" id="btnCalc" onclick="setMode('calc')">📊 Earnings Calculator</button>
+    <button class="mode-btn" id="btnGoal" onclick="setMode('goal')">🎯 Goal Calculator</button>
   </div>
 
   <!-- ════════════════════════════════════════════════ -->
@@ -752,7 +749,6 @@
     <div class="card">
       <div class="card-body">
 
-        <!-- Quick Scenarios -->
         <div class="section-label">Quick Scenarios</div>
         <div class="scenarios">
           <button class="scenario-btn" id="sc-beginner" onclick="loadScenario('beginner')">
@@ -781,28 +777,31 @@
             <span class="form-chip" id="refDisplay">10</span>
           </div>
           <input type="range" id="refSlider" min="1" max="200" value="10" oninput="onRefSlider()" />
-          <p class="helper">Each referral earns commission for up to 3 years</p>
+          <p class="helper">Each referral earns commission on their annual renewals for up to 3 years</p>
         </div>
 
         <!-- Plan Select -->
-        <!-- TO UPDATE PRICING: change the PLANS object in the JS below -->
+        <!--
+          TO UPDATE PRICING: edit the PLANS object in the JS below.
+          Dropdown labels here are for display only.
+        -->
         <div class="form-group">
           <div class="form-label">Plan selection</div>
           <select id="planSelect" onchange="calculate()">
-            <option value="starter">Starter — $8.99/mo · You earn $2.25/ref/mo</option>
-            <option value="pro" selected>Pro — $19.99/mo · You earn $5.00/ref/mo</option>
-            <option value="business">Business — $29.99/mo · You earn $7.50/ref/mo</option>
+            <option value="starter">Starter — $108 yr 1 · $204 renewal</option>
+            <option value="pro" selected>Pro — $240 yr 1 · $408 renewal</option>
+            <option value="business">Business — $360 yr 1 · $612 renewal</option>
           </select>
-          <p class="helper">25% recurring on every monthly payment</p>
+          <p class="helper">25% commission on each annual payment — renewals are higher than year 1</p>
         </div>
 
         <!-- Duration -->
         <div class="form-group">
-          <div class="form-label">Duration</div>
+          <div class="form-label">Projection period</div>
           <div class="tab-row">
-            <button class="tab-btn" id="d1"  onclick="setDuration(1)">1 Month</button>
-            <button class="tab-btn active" id="d12" onclick="setDuration(12)">12 Months</button>
-            <button class="tab-btn" id="d36" onclick="setDuration(36)">36 Months</button>
+            <button class="tab-btn" id="d12" onclick="setDuration(12)">1 Year</button>
+            <button class="tab-btn active" id="d24" onclick="setDuration(24)">2 Years</button>
+            <button class="tab-btn" id="d36" onclick="setDuration(36)">3 Years</button>
           </div>
         </div>
 
@@ -834,19 +833,19 @@
       <!-- Stats -->
       <div class="stats-grid">
         <div class="stat-card hero">
-          <div class="stat-lbl">Monthly Commission (MRR)</div>
+          <div class="stat-lbl">Monthly Commission</div>
           <div class="stat-val" id="statMRR">$0</div>
-          <div class="stat-note">at end of period</div>
+          <div class="stat-note" id="statMRRNote">at end of period</div>
         </div>
         <div class="stat-card accent">
           <div class="stat-lbl">Total Commission Earned</div>
           <div class="stat-val" id="statTotal">$0</div>
-          <div class="stat-note">over selected duration</div>
+          <div class="stat-note">over selected period</div>
         </div>
         <div class="stat-card">
           <div class="stat-lbl">Total Referrals</div>
           <div class="stat-val" id="statRefs">0</div>
-          <div class="stat-note">active customers</div>
+          <div class="stat-note">referred customers</div>
         </div>
         <div class="stat-card">
           <div class="stat-lbl">Revenue You Drive</div>
@@ -859,16 +858,16 @@
       <div class="chart-card">
         <div class="chart-top">
           <div>
-            <div class="chart-ttl">Earnings Growth Over Time</div>
-            <div class="chart-sub">Commissions stack as each month's referrals add to your portfolio</div>
+            <div class="chart-ttl">Monthly Commission Over Time</div>
+            <div class="chart-sub">Commission steps up each year as renewals stack on new referrals</div>
           </div>
           <div class="chart-legend">
             <div class="leg-item">
-              <div class="leg-dot" style="background:#7c3aed;"></div>
-              Monthly MRR
+              <div class="leg-dot" style="background:rgba(124,58,237,0.7);"></div>
+              Monthly commission
             </div>
             <div class="leg-item">
-              <div class="leg-dot" style="background:#10b981;"></div>
+              <div class="leg-line" style="background:#10b981;"></div>
               Cumulative
             </div>
           </div>
@@ -876,14 +875,16 @@
         <div class="chart-box">
           <canvas id="earningsChart"></canvas>
         </div>
+        <div class="year-bands" id="yearBands"></div>
       </div>
 
-      <!-- Insight -->
+      <!-- Year breakdown -->
       <div class="insight-box">
-        <div class="insight-ico">💡</div>
-        <div class="insight-text" id="insightText">
+        <div class="insight-ico">📅</div>
+        <div class="insight-text" style="margin-bottom:10px;" id="insightText">
           Adjust the inputs to see your personalized earnings projection.
         </div>
+        <div class="renewal-breakdown" id="renewalBreakdown"></div>
       </div>
 
       <!-- CTA -->
@@ -919,15 +920,15 @@
 
           <div class="form-group">
             <div class="form-label">
-              Time to reach goal
-              <span class="form-chip" id="goalTimeChip">12 months</span>
+              By which year?
+              <span class="form-chip" id="goalTimeChip">Year 2</span>
             </div>
             <div class="tab-row">
-              <button class="tab-btn" id="gt6"  onclick="setGoalTime(6)">6 Months</button>
-              <button class="tab-btn active" id="gt12" onclick="setGoalTime(12)">12 Months</button>
-              <button class="tab-btn" id="gt24" onclick="setGoalTime(24)">24 Months</button>
+              <button class="tab-btn" id="gt12" onclick="setGoalTime(12)">Year 1</button>
+              <button class="tab-btn active" id="gt24" onclick="setGoalTime(24)">Year 2</button>
+              <button class="tab-btn" id="gt36" onclick="setGoalTime(36)">Year 3</button>
             </div>
-            <p class="helper">A longer timeline means fewer referrals needed each month</p>
+            <p class="helper">Year 2+ includes renewal commissions — fewer referrals needed</p>
           </div>
 
           <div class="insight-box">
@@ -947,7 +948,7 @@
           <div class="card-body">
             <div class="section-label">Referrals Required by Plan</div>
             <p style="font-size:13px;color:var(--text-muted);line-height:1.55;margin-bottom:4px;">
-              To earn your target MRR after <strong id="goalTimeTxt">12 months</strong> of consistent referrals:
+              To earn your target monthly income in <strong id="goalTimeTxt">Year 2</strong>:
             </p>
             <div class="plan-rows" id="planRows"></div>
             <div class="goal-reco">
@@ -959,7 +960,7 @@
 
         <div class="cta-block">
           <div class="cta-ttl">Your goal is achievable!</div>
-          <div class="cta-sub">Start today — every referral you make immediately begins earning.</div>
+          <div class="cta-sub">Start today — every referral you make earns from day one.</div>
           <a href="#" class="cta-btn">Get Your Affiliate Link →</a>
         </div>
 
@@ -974,52 +975,50 @@
    ZipWP Affiliate Earnings Calculator — Core Logic
    ============================================================
 
-   CONFIGURATION
-   ─────────────
-   Update PLANS.*.price when ZipWP changes pricing.
-   Update COMMISSION_RATE if the commission % changes.
-   Update MAX_COMMISSION_MONTHS if the window changes.
+   PRICING MODEL (Annual Billing)
+   ──────────────────────────────
+   ZipWP charges annually. First-year price differs from
+   renewal price. You earn 25% of each annual payment.
 
-   COMMISSION CALCULATION
-   ──────────────────────
-   commission_per_ref_per_month = plan.price × COMMISSION_RATE
+   COMMISSION FLOW PER REFERRAL (made in month M):
+   ┌─────────────────────────────────────────────────────┐
+   │  Month M      → 25% × first_year price              │
+   │  Month M + 12 → 25% × renewal price (if < 36 mo)   │
+   │  Month M + 24 → 25% × renewal price (if < 36 mo)   │
+   └─────────────────────────────────────────────────────┘
 
-   If you refer R people in month M, those R people each pay
-   the plan price every month. You earn 25% of each payment
-   for up to MAX_COMMISSION_MONTHS (36) months per referral.
+   This creates a clear staircase: each year, renewal commissions
+   from all prior cohorts stack on top of new first-year commissions.
 
-   Monthly MRR in month N = Σ(active_referrals) × commission_per_ref
-   where active_referrals = all referrals made in months
-   [max(1, N-35) … N] that are still within their 36-month window.
-
-   This creates genuine compounding: each month's referrals
-   stack on top of all previous months' active referrals.
+   TO UPDATE PRICING: edit PLANS below.
+   TO UPDATE COMMISSION %: edit COMMISSION_RATE.
    ============================================================ */
 
 // ── CONFIG ────────────────────────────────────────────────────
-// Update these values when pricing or commission model changes.
+// Update these values when ZipWP pricing changes.
+// first_year = price charged at signup
+// renewal    = price charged at year 2 and year 3 renewals
 
 const PLANS = {
-  starter:  { name: 'Starter',  price: 8.99  },
-  pro:      { name: 'Pro',      price: 19.99 },
-  business: { name: 'Business', price: 29.99 },
+  starter:  { name: 'Starter',  first_year: 108, renewal: 204 },
+  pro:      { name: 'Pro',      first_year: 240, renewal: 408 },
+  business: { name: 'Business', first_year: 360, renewal: 612 },
 };
 
-const COMMISSION_RATE       = 0.25; // 25%
-const MAX_COMMISSION_MONTHS = 36;   // Each referral earns for up to 36 months
+const COMMISSION_RATE = 0.25; // 25% on every payment
 
 // ── STATE ─────────────────────────────────────────────────────
-let duration    = 12;
-let goalTime    = 12;
-let chart       = null;
-let prevMRR     = 0;
-let prevTotal   = 0;
+let duration  = 24;   // months (default: 2 years)
+let goalTime  = 24;   // months (default: Year 2)
+let chart     = null;
+let prevMRR   = 0;
+let prevTotal = 0;
 
 // ── SCENARIOS ─────────────────────────────────────────────────
 const SCENARIOS = {
-  beginner: { refs: 5,  plan: 'starter',  duration: 12, growth: 0 },
-  creator:  { refs: 15, plan: 'pro',      duration: 12, growth: 0 },
-  agency:   { refs: 30, plan: 'business', duration: 12, growth: 5 },
+  beginner: { refs: 5,  plan: 'starter',  duration: 24, growth: 0 },
+  creator:  { refs: 15, plan: 'pro',      duration: 24, growth: 0 },
+  agency:   { refs: 30, plan: 'business', duration: 36, growth: 5 },
 };
 
 function loadScenario(name) {
@@ -1030,7 +1029,6 @@ function loadScenario(name) {
   updateSliderTrack('refSlider', 1, 200);
 
   document.getElementById('planSelect').value = s.plan;
-
   setDuration(s.duration);
 
   const toggle = document.getElementById('growthToggle');
@@ -1042,7 +1040,6 @@ function loadScenario(name) {
     updateSliderTrack('growthSlider', 1, 50);
   }
 
-  // Highlight active scenario
   ['beginner', 'creator', 'agency'].forEach(k =>
     document.getElementById(`sc-${k}`).classList.toggle('active', k === name)
   );
@@ -1052,140 +1049,147 @@ function loadScenario(name) {
 
 // ── CORE CALCULATION ──────────────────────────────────────────
 /**
- * Builds monthly MRR and cumulative earnings arrays.
+ * Calculates monthly cash flow and cumulative earnings.
  *
- * @param {number} baseRefs   - Base referrals added per month
- * @param {number} planPrice  - Selected plan price ($)
- * @param {number} months     - How many months to project
- * @param {number} growthPct  - Monthly referral growth rate (%)
- * @returns {object}
+ * Billing is ANNUAL. Referrals made in month M generate:
+ *   - Commission at month M:    refs × first_year × COMMISSION_RATE
+ *   - Commission at month M+12: refs × renewal    × COMMISSION_RATE  (if within period)
+ *   - Commission at month M+24: refs × renewal    × COMMISSION_RATE  (if within period)
+ *
+ * With growth rate G%, referrals added in month M = baseRefs × (1 + G/100)^M
+ *
+ * @param {number} baseRefs  - Base new referrals per month
+ * @param {object} plan      - { first_year, renewal }
+ * @param {number} months    - Projection period in months
+ * @param {number} growthPct - Monthly referral growth rate (0 = fixed)
  */
-function calcEarnings(baseRefs, planPrice, months, growthPct = 0) {
-  // Commission earned per referral per month of active subscription
-  const commPerRef = planPrice * COMMISSION_RATE;
+function calcEarnings(baseRefs, plan, months, growthPct = 0) {
+  const firstYearComm = plan.first_year * COMMISSION_RATE;
+  const renewalComm   = plan.renewal   * COMMISSION_RATE;
 
-  // Build array: how many NEW referrals you acquire in each month
-  const added = [];
+  // cashFlow[m] = total commission received in month m
+  const cashFlow = new Array(months).fill(0);
+
   for (let m = 0; m < months; m++) {
-    added.push(growthPct > 0
+    // Referrals acquired this month
+    const refs = growthPct > 0
       ? baseRefs * Math.pow(1 + growthPct / 100, m)
-      : baseRefs
-    );
+      : baseRefs;
+
+    // First-year commission: paid when they sign up
+    cashFlow[m] += refs * firstYearComm;
+
+    // Renewal 1: paid 12 months later
+    if (m + 12 < months) cashFlow[m + 12] += refs * renewalComm;
+
+    // Renewal 2: paid 24 months later
+    if (m + 24 < months) cashFlow[m + 24] += refs * renewalComm;
   }
 
-  const monthlyMRR   = [];
-  const cumulative   = [];
-  let   running      = 0;
-
-  for (let n = 0; n < months; n++) {
-    // Active referrals in month n: all cohorts still within their 36-month window
-    let active = 0;
-    const windowStart = Math.max(0, n - MAX_COMMISSION_MONTHS + 1);
-    for (let m = windowStart; m <= n; m++) {
-      active += added[m];
-    }
-
-    const earning = active * commPerRef;
-    running += earning;
-
-    monthlyMRR.push(earning);
+  // Build cumulative earnings
+  const cumulative = [];
+  let running = 0;
+  for (const c of cashFlow) {
+    running += c;
     cumulative.push(running);
   }
 
-  const totalRefs    = added.reduce((a, b) => a + b, 0);
-  const totalRevenue = running / COMMISSION_RATE; // Gross subscription revenue you drive
+  // Total referrals acquired over the period
+  const totalRefs = Array.from({ length: months }, (_, m) =>
+    growthPct > 0 ? baseRefs * Math.pow(1 + growthPct / 100, m) : baseRefs
+  ).reduce((a, b) => a + b, 0);
 
   return {
-    monthlyMRR,
+    cashFlow,
     cumulative,
     totalEarnings: running,
-    finalMRR: monthlyMRR[monthlyMRR.length - 1] || 0,
+    finalMonthComm: cashFlow[months - 1],
     totalRefs,
-    totalRevenue,
+    totalRevenue: running / COMMISSION_RATE, // Gross revenue driven to ZipWP
   };
 }
 
 // ── MAIN CALCULATE ────────────────────────────────────────────
 function calculate() {
   const refs      = parseInt(document.getElementById('refSlider').value) || 1;
-  const plan      = document.getElementById('planSelect').value;
+  const planKey   = document.getElementById('planSelect').value;
   const useGrowth = document.getElementById('growthToggle').checked;
   const growth    = useGrowth ? parseInt(document.getElementById('growthSlider').value) : 0;
-  const price     = PLANS[plan].price;
+  const plan      = PLANS[planKey];
 
-  const r = calcEarnings(refs, price, duration, growth);
+  const r = calcEarnings(refs, plan, duration, growth);
 
-  // Animate stat cards
-  animateNum('statMRR',     prevMRR,   r.finalMRR,     fmtCurrency);
-  animateNum('statTotal',   prevTotal, r.totalEarnings, fmtCurrency);
+  // Update stat cards with smooth animation
+  animateNum('statMRR',     prevMRR,   r.finalMonthComm, fmtCurrency);
+  animateNum('statTotal',   prevTotal, r.totalEarnings,  fmtCurrency);
   animateCount('statRefs',  Math.round(r.totalRefs));
-  animateNum('statRevenue', 0,         r.totalRevenue,  fmtShort);
+  animateNum('statRevenue', 0,         r.totalRevenue,   fmtShort);
 
-  prevMRR   = r.finalMRR;
+  // Update MRR note with which year we're in at end of period
+  const endYear = Math.ceil(duration / 12);
+  document.getElementById('statMRRNote').textContent = `in year ${endYear} of earning`;
+
+  prevMRR   = r.finalMonthComm;
   prevTotal = r.totalEarnings;
 
-  updateChart(r.monthlyMRR, r.cumulative);
-  updateInsight(refs, plan, price, r, growth);
+  updateChart(r.cashFlow, r.cumulative);
+  updateInsight(refs, planKey, plan, r, growth);
+  updateYearBands();
 }
 
 // ── CHART ─────────────────────────────────────────────────────
-function updateChart(monthlyMRR, cumulative) {
-  const labels = monthlyMRR.map((_, i) => `M${i + 1}`);
+function updateChart(cashFlow, cumulative) {
+  const labels = cashFlow.map((_, i) => `M${i + 1}`);
 
   if (chart) {
     chart.data.labels = labels;
-    chart.data.datasets[0].data = monthlyMRR;
+    chart.data.datasets[0].data = cashFlow;
     chart.data.datasets[1].data = cumulative;
-    // Adjust point size by duration
-    const pts = duration <= 12 ? 4 : duration <= 24 ? 2 : 1;
-    chart.data.datasets.forEach(d => { d.pointRadius = pts; });
     chart.update('active');
     return;
   }
 
   const ctx = document.getElementById('earningsChart').getContext('2d');
 
-  const grad1 = ctx.createLinearGradient(0, 0, 0, 195);
-  grad1.addColorStop(0, 'rgba(124,58,237,0.18)');
-  grad1.addColorStop(1, 'rgba(124,58,237,0)');
-
-  const grad2 = ctx.createLinearGradient(0, 0, 0, 195);
-  grad2.addColorStop(0, 'rgba(16,185,129,0.13)');
-  grad2.addColorStop(1, 'rgba(16,185,129,0)');
+  // Gradient for cumulative line fill
+  const grad = ctx.createLinearGradient(0, 0, 0, 195);
+  grad.addColorStop(0, 'rgba(16,185,129,0.10)');
+  grad.addColorStop(1, 'rgba(16,185,129,0)');
 
   chart = new Chart(ctx, {
-    type: 'line',
+    type: 'bar',
     data: {
       labels,
       datasets: [
         {
-          label: 'Monthly MRR',
-          data: monthlyMRR,
-          borderColor: '#7c3aed',
-          backgroundColor: grad1,
-          borderWidth: 2.5,
-          fill: true,
-          tension: 0.4,
-          pointRadius: 4,
-          pointBackgroundColor: '#7c3aed',
-          pointBorderColor: '#fff',
-          pointBorderWidth: 2,
-          pointHoverRadius: 6,
+          // Bar chart: monthly cash flow — shows the year-over-year step-up clearly
+          type: 'bar',
+          label: 'Monthly Commission',
+          data: cashFlow,
+          backgroundColor: 'rgba(124,58,237,0.18)',
+          borderColor: 'rgba(124,58,237,0.55)',
+          borderWidth: 1,
+          borderRadius: 2,
+          yAxisID: 'y',
+          order: 2,
         },
         {
+          // Line chart: cumulative earnings overlay
+          type: 'line',
           label: 'Cumulative Earnings',
           data: cumulative,
           borderColor: '#10b981',
-          backgroundColor: grad2,
-          borderWidth: 2,
+          backgroundColor: grad,
+          borderWidth: 2.5,
           fill: true,
-          tension: 0.4,
-          pointRadius: 3,
+          tension: 0.1,
+          pointRadius: 0,
+          pointHoverRadius: 5,
           pointBackgroundColor: '#10b981',
           pointBorderColor: '#fff',
           pointBorderWidth: 2,
-          pointHoverRadius: 5,
-          borderDash: [5, 4],
+          yAxisID: 'y',
+          order: 1,
         },
       ],
     },
@@ -1193,7 +1197,7 @@ function updateChart(monthlyMRR, cumulative) {
       responsive: true,
       maintainAspectRatio: false,
       interaction: { intersect: false, mode: 'index' },
-      animation: { duration: 500, easing: 'easeInOutQuart' },
+      animation: { duration: 450, easing: 'easeInOutQuart' },
       plugins: {
         legend: { display: false },
         tooltip: {
@@ -1209,8 +1213,20 @@ function updateChart(monthlyMRR, cumulative) {
       },
       scales: {
         x: {
-          grid: { color: 'rgba(0,0,0,0.04)', drawBorder: false },
-          ticks: { color: '#9ca3af', font: { size: 10.5 }, maxTicksLimit: 13 },
+          grid: { display: false },
+          ticks: {
+            color: '#9ca3af',
+            font: { size: 10 },
+            maxTicksLimit: 13,
+            // Show only first month of each year for cleaner x-axis
+            callback: (val, idx) => {
+              if (idx === 0) return 'M1';
+              if (idx === 11) return 'M12';
+              if (idx === 23) return 'M24';
+              if (idx === 35) return 'M36';
+              return '';
+            },
+          },
           border: { display: false },
         },
         y: {
@@ -1223,65 +1239,95 @@ function updateChart(monthlyMRR, cumulative) {
   });
 }
 
+// ── YEAR BAND ANNOTATIONS ─────────────────────────────────────
+function updateYearBands() {
+  const years = duration / 12;
+  const bands = Array.from({ length: years }, (_, i) =>
+    `<div class="year-band">Year ${i + 1}</div>`
+  ).join('');
+  document.getElementById('yearBands').innerHTML = bands;
+}
+
 // ── INSIGHT ENGINE ────────────────────────────────────────────
-function updateInsight(refs, plan, price, r, growth) {
-  const planName    = PLANS[plan].name;
-  const commPerRef  = price * COMMISSION_RATE;
-  const parts       = [];
+function updateInsight(refs, planKey, plan, r, growth) {
+  const firstYearComm = plan.first_year * COMMISSION_RATE;
+  const renewalComm   = plan.renewal   * COMMISSION_RATE;
+  const years         = duration / 12;
 
-  parts.push(
-    `<strong>${refs}${growth > 0 ? ' starting' : ''} referral${refs !== 1 ? 's' : ''}/month</strong> on the
-    <strong>${planName} plan</strong> earns you
-    <strong>${fmtCurrency(commPerRef)}/month per referral</strong> — recurring for up to 3 years.`
-  );
+  // Per-month commission rate in each year (for fixed refs/month)
+  // Year N rate = refs × (firstYearComm + (N-1) × renewalComm)
+  const y1Rate = refs * firstYearComm;
+  const y2Rate = refs * (firstYearComm + renewalComm);
+  const y3Rate = refs * (firstYearComm + 2 * renewalComm);
 
-  if (duration === 1) {
-    parts.push(
-      `In month 1 you pocket <strong>${fmtCurrency(r.finalMRR)}</strong> — the start of a compounding income stream.`
-    );
-  } else if (duration === 12) {
-    parts.push(
-      `By month 12, your MRR grows to <strong>${fmtCurrency(r.finalMRR)}/month</strong> — totaling
-      <strong>${fmtCurrency(r.totalEarnings)}</strong> in year one.`
-    );
-    const annualRun = r.finalMRR * 12;
-    parts.push(
-      `At that pace, you'd earn <strong>${fmtCurrency(annualRun)}/year</strong> on autopilot.`
-    );
+  let insight = `<strong>${refs}${growth > 0 ? ' starting' : ''} referral${refs !== 1 ? 's' : ''}/month</strong> on the
+    <strong>${plan.name} plan</strong> earns <strong>${fmtCurrency(firstYearComm)}</strong> per
+    referral in year 1, rising to <strong>${fmtCurrency(renewalComm)}</strong> on renewal. `;
+
+  if (years === 1) {
+    insight += `In year 1 you earn <strong>${fmtCurrency(y1Rate)}/month</strong> — totaling <strong>${fmtCurrency(r.totalEarnings)}</strong>.`;
+  } else if (years === 2) {
+    insight += `Your monthly commission grows from <strong>${fmtCurrency(y1Rate)}</strong> in year 1
+      to <strong>${fmtCurrency(y2Rate)}</strong> in year 2 as renewals kick in —
+      totaling <strong>${fmtCurrency(r.totalEarnings)}</strong> over 2 years.`;
   } else {
-    parts.push(
-      `By month 36, your peak MRR hits <strong>${fmtCurrency(r.finalMRR)}/month</strong>, generating
-      <strong>${fmtCurrency(r.totalEarnings)}</strong> over 3 years — equivalent to a
-      <strong>${fmtCurrency(r.finalMRR * 12)}/year</strong> passive income stream.`
-    );
+    insight += `Your monthly commission steps up each year: <strong>${fmtCurrency(y3Rate)}</strong>/month
+      by year 3 — totaling <strong>${fmtCurrency(r.totalEarnings)}</strong> over 3 years
+      (<strong>${fmtCurrency(r.totalEarnings / 3)}/year</strong> average).`;
   }
 
   if (growth > 0) {
-    parts.push(
-      `With <strong>${growth}% monthly growth</strong>, your referral base compounds — earnings accelerate significantly faster than a fixed rate.`
-    );
+    insight += ` With <strong>${growth}% monthly growth</strong>, earnings accelerate even faster than shown above.`;
   }
 
-  document.getElementById('insightText').innerHTML = parts.join(' ');
+  document.getElementById('insightText').innerHTML = insight;
+
+  // Year-by-year breakdown cards
+  const breakdownYears = Math.min(years, 3);
+  const yearRates = [y1Rate, y2Rate, y3Rate];
+  const yearTotals = [y1Rate * 12, y2Rate * 12, y3Rate * 12];
+
+  const breakdown = Array.from({ length: breakdownYears }, (_, i) => {
+    const isActive = (i + 1) === years;
+    return `
+      <div class="renewal-year ${isActive ? 'active' : ''}">
+        <div class="ry-label">Year ${i + 1}</div>
+        <div class="ry-val">${fmtCurrency(yearRates[i])}<span style="font-size:11px;font-weight:600;color:var(--text-muted)">/mo</span></div>
+        <div class="ry-sub">${fmtCurrency(yearTotals[i])}/yr</div>
+      </div>
+    `;
+  }).join('');
+
+  document.getElementById('renewalBreakdown').innerHTML = breakdown;
 }
 
-// ── GOAL CALCULATOR ───────────────────────────────────────────
+// ── GOAL (REVERSE) CALCULATOR ─────────────────────────────────
+/**
+ * With annual billing, the per-referral commission rate depends
+ * on which year you're in:
+ *   Year 1: refs × firstYearComm
+ *   Year 2: refs × (firstYearComm + renewalComm)
+ *   Year 3: refs × (firstYearComm + 2 × renewalComm)
+ *
+ * Required refs/month to earn $target/month in year N:
+ *   R = target / (firstYearComm + (N-1) × renewalComm)
+ */
 function calculateGoal() {
-  const target = parseFloat(document.getElementById('goalInput').value) || 0;
-  document.getElementById('goalTimeTxt').textContent  = goalTime + ' months';
-  document.getElementById('goalTimeChip').textContent = goalTime + ' months';
+  const target  = parseFloat(document.getElementById('goalInput').value) || 0;
+  const goalYear = goalTime / 12; // 1, 2, or 3
+  const label   = `Year ${goalYear}`;
 
-  /*
-   * Logic: with R referrals/month (fixed), MRR at month N = N × R × commPerRef
-   * To hit `target` by month `goalTime`:
-   *   goalTime × R × commPerRef = target
-   *   R = ceil(target / (goalTime × commPerRef))
-   */
+  document.getElementById('goalTimeTxt').textContent  = label;
+  document.getElementById('goalTimeChip').textContent = label;
+
   const rows = Object.entries(PLANS).map(([key, plan]) => {
-    const commPerRef  = plan.price * COMMISSION_RATE;
-    const refsNeeded  = Math.ceil(target / (goalTime * commPerRef));
-    return { key, plan, commPerRef, refsNeeded };
-  }).sort((a, b) => a.refsNeeded - b.refsNeeded); // Fewest refs first = best plan
+    const firstYearComm  = plan.first_year * COMMISSION_RATE;
+    const renewalComm    = plan.renewal    * COMMISSION_RATE;
+    // Commission per referral per month in the target year
+    const ratePerRef     = firstYearComm + (goalYear - 1) * renewalComm;
+    const refsNeeded     = Math.ceil(target / ratePerRef);
+    return { key, plan, firstYearComm, renewalComm, ratePerRef, refsNeeded };
+  }).sort((a, b) => a.refsNeeded - b.refsNeeded); // Fewest refs = best plan
 
   const best = rows[0];
 
@@ -1293,7 +1339,8 @@ function calculateGoal() {
           ${i === 0 ? '<span class="best-badge">Best</span>' : ''}
         </div>
         <div class="plan-row-commission">
-          $${row.plan.price.toFixed(2)}/mo · ${fmtCurrency(row.commPerRef)}/ref/mo
+          ${fmtCurrency(row.ratePerRef)}/ref/mo in ${label}
+          · ${fmtCurrency(row.firstYearComm)} yr 1 → ${fmtCurrency(row.renewalComm)} renewal
         </div>
       </div>
       <div class="plan-row-refs">
@@ -1303,18 +1350,16 @@ function calculateGoal() {
     </div>
   `).join('');
 
-  const yearlyAtGoal = target * 12;
+  const annualAtGoal = target * 12;
   document.getElementById('goalReco').innerHTML =
-    `The <strong>${best.plan.name} plan</strong> pays the highest commission
-    (<strong>${fmtCurrency(best.commPerRef)}/ref/mo</strong>), so you need the fewest referrals —
-    just <strong>${best.refsNeeded}/month</strong> to earn <strong>${fmtCurrency(target)}/month</strong>
-    within ${goalTime} months. At that level, you'd collect
-    <strong>${fmtCurrency(yearlyAtGoal)}/year</strong>.`;
+    `The <strong>${best.plan.name} plan</strong> pays <strong>${fmtCurrency(best.ratePerRef)}/ref/month</strong>
+    in ${label}, so you only need <strong>${best.refsNeeded} referrals/month</strong> to earn
+    <strong>${fmtCurrency(target)}/month</strong> — that's <strong>${fmtCurrency(annualAtGoal)}/year</strong>.`;
 
   document.getElementById('goalInsightText').innerHTML =
-    `Earning <strong>${fmtCurrency(target)}/month</strong> in <strong>${goalTime} months</strong>
-    requires just <strong>${best.refsNeeded} referrals/month</strong> on the
-    <strong>${best.plan.name} plan</strong>. The higher the plan, the fewer referrals you need.`;
+    `To earn <strong>${fmtCurrency(target)}/month</strong> by <strong>${label}</strong>, the
+    <strong>${best.plan.name} plan</strong> requires the fewest referrals thanks to its higher commission.
+    ${goalYear > 1 ? `Year ${goalYear} includes renewal commissions — which are higher than year 1 — reducing the referrals you need.` : ''}`;
 }
 
 // ── UI HELPERS ────────────────────────────────────────────────
@@ -1328,7 +1373,7 @@ function setMode(mode) {
 
 function setDuration(m) {
   duration = m;
-  [1, 12, 36].forEach(v =>
+  [12, 24, 36].forEach(v =>
     document.getElementById(`d${v}`).classList.toggle('active', v === m)
   );
   calculate();
@@ -1336,7 +1381,7 @@ function setDuration(m) {
 
 function setGoalTime(m) {
   goalTime = m;
-  [6, 12, 24].forEach(v =>
+  [12, 24, 36].forEach(v =>
     document.getElementById(`gt${v}`).classList.toggle('active', v === m)
   );
   calculateGoal();
@@ -1346,8 +1391,7 @@ function onRefSlider() {
   const v = document.getElementById('refSlider').value;
   document.getElementById('refDisplay').textContent = v;
   updateSliderTrack('refSlider', 1, 200);
-  // Clear active scenario highlight when manually dragging
-  ['beginner','creator','agency'].forEach(k =>
+  ['beginner', 'creator', 'agency'].forEach(k =>
     document.getElementById(`sc-${k}`).classList.remove('active')
   );
   calculate();
@@ -1366,7 +1410,6 @@ function onGrowthToggle() {
   calculate();
 }
 
-/** Fills the track left of the thumb with the primary color */
 function updateSliderTrack(id, min, max) {
   const el  = document.getElementById(id);
   const pct = ((el.value - min) / (max - min)) * 100;
@@ -1386,7 +1429,7 @@ function fmtShort(v) {
 }
 
 // ── ANIMATED COUNTERS ─────────────────────────────────────────
-function animateNum(id, from, to, fmt, dur = 550) {
+function animateNum(id, from, to, fmt, dur = 500) {
   const el = document.getElementById(id);
   if (!el) return;
   const t0 = performance.now();
@@ -1399,7 +1442,7 @@ function animateNum(id, from, to, fmt, dur = 550) {
   requestAnimationFrame(tick);
 }
 
-function animateCount(id, to, dur = 550) {
+function animateCount(id, to, dur = 500) {
   const el = document.getElementById(id);
   if (!el) return;
   const t0 = performance.now();
@@ -1413,7 +1456,6 @@ function animateCount(id, to, dur = 550) {
 }
 
 // ── INIT ──────────────────────────────────────────────────────
-// Initialise slider tracks and run first calculation
 updateSliderTrack('refSlider', 1, 200);
 updateSliderTrack('growthSlider', 1, 50);
 calculate();
